@@ -314,6 +314,9 @@ LaunchedEffect(page, current?.id) {
                     seconds,
                     announcement,
                     reveal,
+                    winner,
+bridgeConnected,
+bridgeError,
                     onPause = { running = !running },
                     onExit = {
                         running = false
@@ -502,6 +505,9 @@ private fun StageScreen(
     seconds: Int,
     announcement: String,
     reveal: Boolean,
+    winner: String?,
+bridgeConnected: Boolean,
+bridgeError: String?,
     onPause: () -> Unit,
     onExit: () -> Unit,
     onNext: () -> Unit,
