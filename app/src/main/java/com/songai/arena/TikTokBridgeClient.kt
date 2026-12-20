@@ -1,6 +1,9 @@
+
 package com.songai.arena
 
 import okhttp3.*
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -27,6 +30,7 @@ class TikTokBridgeClient(
             .build()
 
         socket = http.newWebSocket(request, object : WebSocketListener() {
+
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 onStatus(true, null)
             }
@@ -34,42 +38,63 @@ class TikTokBridgeClient(
             override fun onMessage(webSocket: WebSocket, text: String) {
                 try {
                     val json = JSONObject(text)
+
                     when (json.optString("type")) {
-                        "status" -> onStatus(json.optBoolean("connected"), json.optString("error").ifBlank { null })
+                        "status" -> onStatus(
+                            json.optBoolean("connected"),
+                            json.optString("error").ifBlank { null }
+                        )
+
                         "tiktok_status" -> onStatus(
                             json.optBoolean("connected"),
                             json.optString("error").ifBlank { null }
                         )
+
                         "winner" -> onWinner(
                             json.optString("username", "Bilinmeyen"),
                             json.optString("answer", "")
                         )
+
                         "chat" -> onChat?.invoke(
                             json.optString("username", "Bilinmeyen"),
                             json.optString("content", "")
                         )
                     }
                 } catch (_: Exception) {
-                    // Ignore malformed messages; keep the connection alive.
+                    // Ignore malformed messages.
                 }
             }
 
-            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+            override fun onFailure(
+                webSocket: WebSocket,
+                t: Throwable,
+                response: Response?
+            ) {
                 onStatus(false, t.message ?: "Köprü bağlantısı kurulamadı")
             }
 
-            override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+            override fun onClosed(
+                webSocket: WebSocket,
+                code: Int,
+                reason: String
+            ) {
                 onStatus(false, reason.ifBlank { "Bağlantı kapandı" })
             }
         })
     }
 
-    fun sendQuestion(questionId: String, answer: String, callback: (Boolean, String?) -> Unit = { _, _ -> }) {
+    fun sendQuestion(
+        questionId: String,
+        answer: String,
+        callback: (Boolean, String?) -> Unit = { _, _ -> }
+    ) {
         val body = JSONObject()
             .put("questionId", questionId)
             .put("answer", answer)
             .toString()
-            .toRequestBody("application/json; charset=utf-8".toMediaType())
+            .toRequestBody(
+                "application/json; charset=utf-8".toMediaType()
+            )
 
         val request = Request.Builder()
             .url("http://127.0.0.1:8765/answer")
@@ -77,13 +102,17 @@ class TikTokBridgeClient(
             .build()
 
         http.newCall(request).enqueue(object : Callback {
+
             override fun onFailure(call: Call, e: IOException) {
                 callback(false, e.message)
             }
 
             override fun onResponse(call: Call, response: Response) {
                 response.use {
-                    callback(it.isSuccessful, if (it.isSuccessful) null else "HTTP ${it.code}")
+                    callback(
+                        it.isSuccessful,
+                        if (it.isSuccessful) null else "HTTP ${it.code}"
+                    )
                 }
             }
         })
