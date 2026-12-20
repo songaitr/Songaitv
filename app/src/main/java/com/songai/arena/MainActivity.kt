@@ -603,7 +603,26 @@ bridgeError: String?,
                     Text("SANİYE", color = Gold, fontWeight = FontWeight.Bold)
                 }
             }
-
+            
+if (winner != null) {
+    Text(
+        "🏆 KAZANAN: @$winner",
+        color = Color(0xFF071329),
+        fontWeight = FontWeight.Black,
+        fontSize = 24.sp,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth()
+            .background(Gold, RoundedCornerShape(16.dp))
+            .padding(16.dp)
+    )
+} else if (!bridgeConnected && bridgeError != null) {
+    Text(
+        "TikTok bağlantısı: $bridgeError",
+        color = Red,
+        fontSize = 11.sp,
+        textAlign = TextAlign.Center
+    )
+}
             Spacer(Modifier.height(12.dp))
             Text(
                 announcement,
