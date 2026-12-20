@@ -561,7 +561,12 @@ bridgeError: String?,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("● CANLI YARIŞMA", color = Red, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(
+    if (bridgeConnected) "● TIKTOK BAĞLI" else "● TIKTOK BEKLENİYOR",
+    color = if (bridgeConnected) Green else Red,
+    fontWeight = FontWeight.Bold,
+    fontSize = 11.sp
+)
                 Text("SongAI ARENA", color = Gold, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
                 IconButton(onClick = onExit) {
                     Icon(Icons.Default.Close, null, tint = Color.White)
