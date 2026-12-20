@@ -1,9 +1,8 @@
-
-name: SongAI Arena Professional APK
+name: SongAI Arena Signed APK
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -28,18 +27,24 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Android SDK kontrolü
+      - name: Keystore dosyasını oluştur
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls "$ANDROID_HOME"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/songai-release.jks"
 
-      - name: APK derle
-        run: gradle assembleDebug --no-daemon
+      - name: İmzalı APK derle
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/songai-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
 
-      - name: APK dosyasını yükle
+      - name: İmzalı APK dosyasını yükle
         uses: actions/upload-artifact@v4
         with:
-          name: SongAI-Arena-Professional-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: SongAI-Arena-Signed-APK
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
