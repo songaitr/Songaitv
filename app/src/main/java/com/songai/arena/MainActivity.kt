@@ -246,6 +246,18 @@ LaunchedEffect(page, current?.id) {
         )
     }
 }
+
+LaunchedEffect(winner) {
+    if (winner != null && page == "stage") {
+        delay(3000)
+        current = store.random()
+        seconds = duration
+        reveal = false
+        winner = null
+        running = true
+        tone.startTone(ToneGenerator.TONE_PROP_ACK, 250)
+    }
+}
     
     val context = LocalContext.current
 
