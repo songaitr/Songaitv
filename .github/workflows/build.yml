@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
@@ -19,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Java 17 kur
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -29,8 +28,10 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Android SDK kur
-        uses: android-actions/setup-android@v3
+      - name: Android SDK kontrolü
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls "$ANDROID_HOME"
 
       - name: APK derle
         run: gradle assembleDebug --no-daemon
