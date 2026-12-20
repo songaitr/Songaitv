@@ -5,8 +5,8 @@ import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.media.AudioManager
-import android.media.ToneGenerator
 import android.media.MediaPlayer
+import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,8 +15,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -32,11 +30,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -99,12 +99,14 @@ class QuestionStore(context: android.content.Context) :
             null
         ).use { cursor ->
             while (cursor.moveToNext()) {
-                result += QuizQuestion(
-                    cursor.getLong(0),
-                    cursor.getString(1),
-                    cursor.getString(2),
-                    cursor.getString(3),
-                    cursor.getString(4)
+                result.add(
+                    QuizQuestion(
+                        cursor.getLong(0),
+                        cursor.getString(1),
+                        cursor.getString(2),
+                        cursor.getString(3),
+                        cursor.getString(4)
+                    )
                 )
             }
         }
@@ -134,10 +136,6 @@ class QuestionStore(context: android.content.Context) :
             "id=?",
             arrayOf(item.id.toString())
         )
-    }
-
-    fun delete(id: Long) {
-        writableDatabase.delete("questions", "id=?", arrayOf(id.toString()))
     }
 
     fun deleteMany(ids: Set<Long>) {
@@ -245,11 +243,7 @@ private fun ArenaApp(store: QuestionStore) {
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(
-                    listOf(
-                        Color(0xFF101F40),
-                        Color(0xFF030814),
-                        Color(0xFF080D1B)
-                    )
+                    listOf(Color(0xFF101F40), Color(0xFF030814), Color(0xFF080D1B))
                 )
             )
         ) {
@@ -306,252 +300,27 @@ private fun ArenaApp(store: QuestionStore) {
                     }
                 )
 
-@Composable
-private fun BankScreen(
-    items: List<QuizQuestion>,
-    onBack: () -> Unit,
-    onAdd: (String, String, String, String) -> Unit,
-    onUpdate: (QuizQuestion) -> Unit,
-    onDeleteMany: (Set<Long>) -> Unit,
-    onImport: () -> Unit
-) {
-    var search by remember { mutableStateOf("") }
-    var selected by remember { mutableStateOf(setOf<Long>()) }
-    var editing by remember { mutableStateOf<QuizQuestion?>(null) }
-    var showAdd by remember { mutableStateOf(false) }
-    var showDelete by remember { mutableStateOf(false) }
-
-    val filtered = items.filter {
-        search.isBlank() ||
-            it.question.contains(search, true) ||
-            it.answer.contains(search, true) ||
-            it.category.contains(search, true)
-    }
-
-    Column(
-        Modifier.fillMaxSize().padding(12.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) {
-                Icon(Icons.Default.ArrowBack, null, tint = Gold)
-            }
-            Column(Modifier.weight(1f)) {
-                Text("SORU BANKASI", color = Color.White,
-                    fontWeight = FontWeight.Bold, fontSize = 19.sp)
-                Text("${items.size} kayıt • ${selected.size} seçili",
-                    color = Gold, fontSize = 12.sp)
-            }
-            IconButton(onClick = onImport) {
-                Icon(Icons.Default.UploadFile, null, tint = Cyan)
-            }
-        }
-
-        // Tek satırlık yeni soru alanı
-        OutlinedButton(
-            onClick = { showAdd = true },
-            modifier = Modifier.fillMaxWidth().height(48.dp)
-        ) {
-            Icon(Icons.Default.Add, null)
-            Spacer(Modifier.width(8.dp))
-            Text("YENİ SORU EKLE")
-            Spacer(Modifier.weight(1f))
-            Icon(Icons.Default.ExpandMore, null)
-        }
-
-        Spacer(Modifier.height(10.dp))
-
-        Text("SORU LİSTESİ", color = Gold,
-            fontWeight = FontWeight.Bold, fontSize = 17.sp)
-
-        OutlinedTextField(
-            value = search,
-            onValueChange = { search = it },
-            modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Soru, cevap veya kategori ara...") },
-            leadingIcon = { Icon(Icons.Default.Search, null) },
-            singleLine = true
-        )
-
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            OutlinedButton(
-                onClick = {
-                    selected = if (
-                        filtered.isNotEmpty() &&
-                        filtered.all { it.id in selected }
-                    ) emptySet()
-                    else selected + filtered.map { it.id }
-                },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text("Tümünü seç")
-            }
-
-            Button(
-                onClick = { showDelete = true },
-                enabled = selected.isNotEmpty(),
-                modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Red
+                "bank" -> BankScreen(
+                    items = questions,
+                    onBack = { page = "admin" },
+                    onAdd = { category, difficulty, question, answer ->
+                        store.add(category, difficulty, question, answer)
+                        questions = store.all()
+                    },
+                    onUpdate = {
+                        store.update(it)
+                        questions = store.all()
+                    },
+                    onDeleteMany = {
+                        store.deleteMany(it)
+                        questions = store.all()
+                    },
+                    onImport = {
+                        picker.launch(
+                            arrayOf("text/*", "text/csv", "application/vnd.ms-excel")
+                        )
+                    }
                 )
-            ) {
-                Icon(Icons.Default.Delete, null)
-                Text("Sil (${selected.size})")
-            }
-        }
-
-        // Soru tablosu
-        Row(
-            Modifier.fillMaxWidth()
-                .background(Color(0xFF16294A), RoundedCornerShape(6.dp))
-                .padding(8.dp)
-        ) {
-            Text("Seç", color = Gold, modifier = Modifier.width(42.dp))
-            Text("Kategori / Soru / Cevap",
-                color = Gold, modifier = Modifier.weight(1f))
-            Text("Düzenle", color = Gold)
-        }
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            items(filtered, key = { it.id }) { item ->
-                Row(
-                    Modifier.fillMaxWidth()
-                        .background(Panel, RoundedCornerShape(8.dp))
-                        .border(
-                            1.dp,
-                            if (item.id in selected) Cyan
-                            else Color(0xFF263957),
-                            RoundedCornerShape(8.dp)
-                        )
-                        .padding(5.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Checkbox(
-                        checked = item.id in selected,
-                        onCheckedChange = {
-                            selected = if (it) selected + item.id
-                            else selected - item.id
-                        }
-                    )
-
-                    Column(Modifier.weight(1f).padding(5.dp)) {
-                        Text(
-                            "${item.category} • ${item.difficulty}",
-                            color = Cyan, fontSize = 11.sp
-                        )
-                        Text(item.question, color = Color.White,
-                            fontWeight = FontWeight.SemiBold)
-                        Text("Cevap: ${item.answer}",
-                            color = Gold, fontSize = 12.sp)
-                    }
-
-                    IconButton(onClick = { editing = item }) {
-                        Icon(Icons.Default.Edit, null, tint = Cyan)
-                    }
-                }
-            }
-        }
-    }
-
-    // Yeni soru penceresi
-    if (showAdd) {
-        var category by remember { mutableStateOf("Genel Kültür") }
-        var difficulty by remember { mutableStateOf("Orta") }
-        var question by remember { mutableStateOf("") }
-        var answer by remember { mutableStateOf("") }
-
-        AlertDialog(
-            onDismissRequest = { showAdd = false },
-            title = { Text("Yeni soru ekle") },
-            text = {
-                Column {
-                    Field("Kategori", category) { category = it }
-                    Field("Zorluk", difficulty) { difficulty = it }
-                    Field("Soru", question) { question = it }
-                    Field("Doğru cevap", answer) { answer = it }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (question.isNotBlank() && answer.isNotBlank()) {
-                        onAdd(category, difficulty, question, answer)
-                        showAdd = false
-                    }
-                }) { Text("Kaydet", color = Green) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showAdd = false }) {
-                    Text("İptal")
-                }
-            }
-        )
-    }
-
-    // Düzenleme penceresi
-    editing?.let { item ->
-        var category by remember(item.id) { mutableStateOf(item.category) }
-        var difficulty by remember(item.id) { mutableStateOf(item.difficulty) }
-        var question by remember(item.id) { mutableStateOf(item.question) }
-        var answer by remember(item.id) { mutableStateOf(item.answer) }
-
-        AlertDialog(
-            onDismissRequest = { editing = null },
-            title = { Text("Soruyu düzenle") },
-            text = {
-                Column {
-                    Field("Kategori", category) { category = it }
-                    Field("Zorluk", difficulty) { difficulty = it }
-                    Field("Soru", question) { question = it }
-                    Field("Doğru cevap", answer) { answer = it }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (question.isNotBlank() && answer.isNotBlank()) {
-                        onUpdate(item.copy(
-                            category = category,
-                            difficulty = difficulty,
-                            question = question,
-                            answer = answer
-                        ))
-                        editing = null
-                    }
-                }) { Text("Kaydet", color = Green) }
-            },
-            dismissButton = {
-                TextButton(onClick = { editing = null }) {
-                    Text("İptal")
-                }
-            }
-        )
-    }
-
-    if (showDelete) {
-        AlertDialog(
-            onDismissRequest = { showDelete = false },
-            title = { Text("Soruları sil?") },
-            text = { Text("${selected.size} soru kalıcı olarak silinecek.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    onDeleteMany(selected)
-                    selected = emptySet()
-                    showDelete = false
-                }) { Text("Sil", color = Red) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDelete = false }) {
-                    Text("Vazgeç")
-                }
-            }
-        )
-    }
-}
-
 
                 "ai" -> AiScreen(
                     info = aiInfo,
@@ -574,19 +343,8 @@ private fun BankScreen(
 @Composable
 private fun Brand() {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            "♫  SongAI",
-            color = Color.White,
-            fontSize = 27.sp,
-            fontWeight = FontWeight.ExtraBold
-        )
-        Text(
-            "ARENA",
-            color = Gold,
-            fontSize = 29.sp,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 4.sp
-        )
+        Text("♫ SongAI", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.ExtraBold)
+        Text("ARENA", color = Gold, fontSize = 29.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
     }
 }
 
@@ -658,7 +416,7 @@ private fun HomeScreen(
         ArenaButton("YAPAY ZEKÂ SORU MERKEZİ", Purple, onAi, Icons.Default.AutoAwesome)
         ArenaButton("AYARLAR", Color(0xFFB8C5D9), onSettings, Icons.Default.Settings)
         Spacer(Modifier.weight(1f))
-        Text("SONGAI ARENA  •  CANLI YARIŞMA", color = Color.Gray, fontSize = 11.sp)
+        Text("SONGAI ARENA • CANLI YARIŞMA", color = Color.Gray, fontSize = 11.sp)
     }
 }
 
@@ -844,26 +602,20 @@ private fun BankScreen(
     onDeleteMany: (Set<Long>) -> Unit,
     onImport: () -> Unit
 ) {
-    var category by remember { mutableStateOf("Genel Kültür") }
-    var difficulty by remember { mutableStateOf("Orta") }
-    var question by remember { mutableStateOf("") }
-    var answer by remember { mutableStateOf("") }
     var search by remember { mutableStateOf("") }
     var selected by remember { mutableStateOf(setOf<Long>()) }
     var editing by remember { mutableStateOf<QuizQuestion?>(null) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
+    var showAdd by remember { mutableStateOf(false) }
+    var showDelete by remember { mutableStateOf(false) }
 
     val filtered = items.filter {
-        val term = search.trim()
-        term.isBlank() ||
-            it.question.contains(term, true) ||
-            it.answer.contains(term, true) ||
-            it.category.contains(term, true)
+        search.isBlank() ||
+            it.question.contains(search, true) ||
+            it.answer.contains(search, true) ||
+            it.category.contains(search, true)
     }
 
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)
-    ) {
+    Column(Modifier.fillMaxSize().padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.Default.ArrowBack, null, tint = Gold)
@@ -877,6 +629,20 @@ private fun BankScreen(
             }
         }
 
+        OutlinedButton(
+            onClick = { showAdd = true },
+            modifier = Modifier.fillMaxWidth().height(46.dp)
+        ) {
+            Icon(Icons.Default.Add, null)
+            Spacer(Modifier.width(8.dp))
+            Text("YENİ SORU EKLE", fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.Default.ExpandMore, null)
+        }
+
+        Spacer(Modifier.height(8.dp))
+        Text("SORU LİSTESİ", color = Gold, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+
         OutlinedTextField(
             value = search,
             onValueChange = { search = it },
@@ -886,28 +652,25 @@ private fun BankScreen(
             singleLine = true
         )
 
-        Spacer(Modifier.height(8.dp))
-
         Row(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             OutlinedButton(
                 onClick = {
-                    selected = if (selected.size == filtered.size) {
-                        emptySet()
+                    selected = if (filtered.isNotEmpty() && filtered.all { it.id in selected }) {
+                        selected - filtered.map { it.id }.toSet()
                     } else {
-                        filtered.map { it.id }.toSet()
+                        selected + filtered.map { it.id }
                     }
                 },
                 modifier = Modifier.weight(1f)
             ) {
-                Text(if (filtered.isNotEmpty() && selected.size == filtered.size) "Seçimi kaldır" else "Tümünü seç")
+                Text("Tümünü seç")
             }
 
             Button(
-                onClick = { showDeleteDialog = true },
+                onClick = { showDelete = true },
                 enabled = selected.isNotEmpty(),
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.buttonColors(containerColor = Red)
@@ -917,45 +680,19 @@ private fun BankScreen(
             }
         }
 
-        Spacer(Modifier.height(8.dp))
-
-        PanelCard {
-            Text("YENİ SORU EKLE", color = Gold, fontWeight = FontWeight.Bold)
-            Field("Kategori", category) { category = it }
-            Field("Zorluk", difficulty) { difficulty = it }
-            Field("Soru", question) { question = it }
-            Field("Doğru cevap", answer) { answer = it }
-
-            ArenaButton(
-                "SORUYU KAYDET",
-                Green,
-                {
-                    if (question.isNotBlank() && answer.isNotBlank()) {
-                        onAdd(category, difficulty, question, answer)
-                        question = ""
-                        answer = ""
-                    }
-                },
-                Icons.Default.Add
-            )
-        }
-
-        Spacer(Modifier.height(10.dp))
-
-        Text("SORU LİSTESİ", color = Gold, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.height(5.dp))
-
         Row(
-            Modifier.fillMaxWidth().background(Color(0xFF16294A), RoundedCornerShape(6.dp)).padding(7.dp)
+            Modifier.fillMaxWidth()
+                .background(Color(0xFF16294A), RoundedCornerShape(6.dp))
+                .padding(8.dp)
         ) {
-            Text("Seç", color = Gold, modifier = Modifier.width(38.dp), fontSize = 11.sp)
+            Text("Seç", color = Gold, modifier = Modifier.width(42.dp), fontSize = 11.sp)
             Text("Kategori / Soru / Cevap", color = Gold, modifier = Modifier.weight(1f), fontSize = 11.sp)
             Text("İşlem", color = Gold, fontSize = 11.sp)
         }
 
         LazyColumn(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             items(filtered, key = { it.id }) { item ->
                 Row(
@@ -966,111 +703,96 @@ private fun BankScreen(
                             if (item.id in selected) Cyan else Color(0xFF263957),
                             RoundedCornerShape(8.dp)
                         )
-                        .padding(horizontal = 4.dp, vertical = 5.dp),
+                        .padding(5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Checkbox(
                         checked = item.id in selected,
                         onCheckedChange = { checked ->
                             selected = if (checked) selected + item.id else selected - item.id
-                        },
-                        modifier = Modifier.width(38.dp)
+                        }
                     )
 
-                    Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                        Text(
-                            item.category + " • " + item.difficulty,
-                            color = Cyan,
-                            fontSize = 10.sp
-                        )
-                        Text(
-                            item.question,
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            "Cevap: ${item.answer}",
-                            color = Gold,
-                            fontSize = 11.sp
-                        )
+                    Column(Modifier.weight(1f).padding(5.dp)) {
+                        Text("${item.category} • ${item.difficulty}", color = Cyan, fontSize = 11.sp)
+                        Text(item.question, color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text("Cevap: ${item.answer}", color = Gold, fontSize = 12.sp)
                     }
 
-                    IconButton(
-                        onClick = { editing = item }
-                    ) {
+                    IconButton(onClick = { editing = item }) {
                         Icon(Icons.Default.Edit, null, tint = Cyan)
                     }
                 }
             }
         }
-
-        Text(
-            "İpucu: Birden fazla soruyu işaretleyerek topluca silebilirsin.",
-            color = Color.Gray,
-            fontSize = 10.sp
-        )
     }
 
-    if (showDeleteDialog) {
+    if (showAdd) {
+        var category by remember { mutableStateOf("Genel Kültür") }
+        var difficulty by remember { mutableStateOf("Orta") }
+        var question by remember { mutableStateOf("") }
+        var answer by remember { mutableStateOf("") }
+
         AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Soruları sil?") },
+            onDismissRequest = { showAdd = false },
+            title = { Text("Yeni soru ekle") },
             text = {
-                Text("${selected.size} soru kalıcı olarak silinecek. Bu işlem geri alınamaz.")
+                Column {
+                    Field("Kategori", category) { category = it }
+                    Field("Zorluk", difficulty) { difficulty = it }
+                    Field("Soru", question) { question = it }
+                    Field("Doğru cevap", answer) { answer = it }
+                }
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        onDeleteMany(selected)
-                        selected = emptySet()
-                        showDeleteDialog = false
+                TextButton(onClick = {
+                    if (question.isNotBlank() && answer.isNotBlank()) {
+                        onAdd(category, difficulty, question, answer)
+                        showAdd = false
                     }
-                ) {
-                    Text("Evet, sil", color = Red)
+                }) {
+                    Text("Kaydet", color = Green)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Vazgeç")
+                TextButton(onClick = { showAdd = false }) {
+                    Text("İptal")
                 }
             }
         )
     }
 
     editing?.let { item ->
-        var editCategory by remember(item.id) { mutableStateOf(item.category) }
-        var editDifficulty by remember(item.id) { mutableStateOf(item.difficulty) }
-        var editQuestion by remember(item.id) { mutableStateOf(item.question) }
-        var editAnswer by remember(item.id) { mutableStateOf(item.answer) }
+        var category by remember(item.id) { mutableStateOf(item.category) }
+        var difficulty by remember(item.id) { mutableStateOf(item.difficulty) }
+        var question by remember(item.id) { mutableStateOf(item.question) }
+        var answer by remember(item.id) { mutableStateOf(item.answer) }
 
         AlertDialog(
             onDismissRequest = { editing = null },
             title = { Text("Soruyu düzenle") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Field("Kategori", editCategory) { editCategory = it }
-                    Field("Zorluk", editDifficulty) { editDifficulty = it }
-                    Field("Soru", editQuestion) { editQuestion = it }
-                    Field("Doğru cevap", editAnswer) { editAnswer = it }
+                Column {
+                    Field("Kategori", category) { category = it }
+                    Field("Zorluk", difficulty) { difficulty = it }
+                    Field("Soru", question) { question = it }
+                    Field("Doğru cevap", answer) { answer = it }
                 }
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (editQuestion.isNotBlank() && editAnswer.isNotBlank()) {
-                            onUpdate(
-                                item.copy(
-                                    category = editCategory,
-                                    difficulty = editDifficulty,
-                                    question = editQuestion,
-                                    answer = editAnswer
-                                )
+                TextButton(onClick = {
+                    if (question.isNotBlank() && answer.isNotBlank()) {
+                        onUpdate(
+                            item.copy(
+                                category = category,
+                                difficulty = difficulty,
+                                question = question,
+                                answer = answer
                             )
-                            editing = null
-                        }
+                        )
+                        editing = null
                     }
-                ) {
+                }) {
                     Text("Kaydet", color = Green)
                 }
             },
@@ -1081,14 +803,32 @@ private fun BankScreen(
             }
         )
     }
+
+    if (showDelete) {
+        AlertDialog(
+            onDismissRequest = { showDelete = false },
+            title = { Text("Soruları sil?") },
+            text = { Text("${selected.size} soru kalıcı olarak silinecek. Bu işlem geri alınamaz.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onDeleteMany(selected)
+                    selected = emptySet()
+                    showDelete = false
+                }) {
+                    Text("Evet, sil", color = Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDelete = false }) {
+                    Text("Vazgeç")
+                }
+            }
+        )
+    }
 }
 
 @Composable
-private fun Field(
-    label: String,
-    value: String,
-    onValue: (String) -> Unit
-) {
+private fun Field(label: String, value: String, onValue: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
         Text(label, color = Color.LightGray, fontSize = 12.sp)
         BasicTextField(
@@ -1097,10 +837,7 @@ private fun Field(
             Modifier.fillMaxWidth()
                 .background(Color(0xFF061024), RoundedCornerShape(9.dp))
                 .padding(12.dp),
-            textStyle = androidx.compose.ui.text.TextStyle(
-                color = Color.White,
-                fontSize = 15.sp
-            ),
+            textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 15.sp),
             decorationBox = { inner ->
                 if (value.isEmpty()) Text(label, color = Color.Gray)
                 inner()
@@ -1110,11 +847,7 @@ private fun Field(
 }
 
 @Composable
-private fun AiScreen(
-    info: String,
-    onBack: () -> Unit,
-    onInfo: (String) -> Unit
-) {
+private fun AiScreen(info: String, onBack: () -> Unit, onInfo: (String) -> Unit) {
     var category by remember { mutableStateOf("Genel Kültür") }
     var difficulty by remember { mutableStateOf("Orta") }
     var amount by remember { mutableStateOf("20") }
@@ -1139,7 +872,6 @@ private fun AiScreen(
             Field("Kategori", category) { category = it }
             Field("Zorluk (Kolay / Orta / Zor)", difficulty) { difficulty = it }
             Field("Soru adedi", amount) { amount = it }
-
             ArenaButton(
                 "SORU ÜRETİMİ İÇİN SUNUCUYU HAZIRLA",
                 Purple,
@@ -1154,7 +886,7 @@ private fun AiScreen(
 
         Text(info, color = Gold, fontSize = 13.sp)
         Text(
-            "Güvenlik: OpenAI API anahtarı uygulamaya gömülmez. Sunucu tarafında saklanır. API kullanımı ayrıca ücretlendirilebilir.",
+            "Güvenlik: API anahtarı uygulamaya gömülmez. Sunucu tarafında saklanır.",
             color = Color.Gray,
             fontSize = 12.sp
         )
@@ -1196,7 +928,7 @@ private fun SettingsScreen(
         PanelCard {
             Text("Ses sistemi", color = Gold, fontWeight = FontWeight.Bold)
             Text(
-                "Yarışma sahnesinde özgün, uygulama içinde üretilmiş atmosfer müziği döngüde çalar. Geri sayım uyarıları ayrıca verilir. Doğru cevapta kısa kutlama tonu çalar. Ses seviyesi ve sahne müziği ayarları sonraki sürümde genişletilebilir.",
+                "Yarışma sahnesinde özgün atmosfer müziği döngüde çalar. Geri sayım uyarıları ayrıca verilir. Doğru cevapta kısa kutlama tonu çalar.",
                 color = Color.LightGray
             )
         }
