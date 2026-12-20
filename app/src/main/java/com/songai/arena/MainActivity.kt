@@ -326,6 +326,7 @@ bridgeError,
                         current = store.random()
                         seconds = duration
                         reveal = false
+                        winner = null
                         running = true
                         tone.startTone(ToneGenerator.TONE_PROP_ACK, 250)
                     },
