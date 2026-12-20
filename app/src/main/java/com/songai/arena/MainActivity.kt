@@ -40,6 +40,8 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import java.io.BufferedReader
 import java.io.InputStreamReader
+import android.os.Handler
+import android.os.Looper
 
 private val Navy = Color(0xFF071329)
 private val Panel = Color(0xFF0D1D3B)
@@ -201,6 +203,50 @@ private fun ArenaApp(store: QuestionStore) {
     }
 
     val tone = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 55) }
+    var bridgeConnected by remember { mutableStateOf(false) }
+var bridgeError by remember { mutableStateOf<String?>(null) }
+var winner by remember { mutableStateOf<String?>(null) }
+
+val mainHandler = remember { Handler(Looper.getMainLooper()) }
+
+val bridge = remember {
+    TikTokBridgeClient(
+        onStatus = { connected, error ->
+            mainHandler.post {
+                bridgeConnected = connected
+                bridgeError = error
+            }
+        },
+        onWinner = { username, answer ->
+            mainHandler.post {
+                if (winner == null) {
+                    winner = username
+                    reveal = true
+                    running = false
+                    tone.startTone(ToneGenerator.TONE_PROP_ACK, 600)
+                }
+            }
+        }
+    )
+}
+
+DisposableEffect(bridge) {
+    bridge.connect()
+    onDispose {
+        bridge.close()
+    }
+}
+
+LaunchedEffect(page, current?.id) {
+    if (page == "stage" && current != null) {
+        winner = null
+        bridge.sendQuestion(
+            current!!.id.toString(),
+            current!!.answer
+        )
+    }
+}
+    
     val context = LocalContext.current
 
     val picker = rememberLauncherForActivityResult(
