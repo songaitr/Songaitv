@@ -548,7 +548,7 @@ bridgeError: String?,
             isLooping = looping
             setVolume(volume, volume)
             setOnPreparedListener { start() }
-                        if (!looping) {
+            if (!looping) {
                 setOnCompletionListener { release() }
             }
             prepareAsync()
