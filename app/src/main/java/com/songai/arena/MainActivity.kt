@@ -249,7 +249,7 @@ LaunchedEffect(page, current?.id) {
 
 LaunchedEffect(reveal, winner, page) {
     if (reveal && page == "stage") {
-        delay(3000)
+        delay(5000)
         current = store.random()
         seconds = duration
         reveal = false
