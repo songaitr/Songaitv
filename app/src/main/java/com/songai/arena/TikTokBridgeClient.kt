@@ -1,4 +1,3 @@
-
 package com.songai.arena
 
 import okhttp3.*
@@ -8,13 +7,9 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/**
- * Local Termux bridge client.
- * Termux must run on the same Android device and listen on 127.0.0.1:8765.
- */
 class TikTokBridgeClient(
     private val onStatus: (Boolean, String?) -> Unit,
-    private val onWinner: (String, String) -> Unit,
+    private val onWinner: (String, String, String) -> Unit,
     private val onChat: ((String, String) -> Unit)? = null
 ) {
     private val http = OkHttpClient.Builder()
@@ -50,10 +45,15 @@ class TikTokBridgeClient(
                             json.optString("error").ifBlank { null }
                         )
 
-                        "winner" -> onWinner(
-                            json.optString("username", "Bilinmeyen"),
-                            json.optString("answer", "")
-                        )
+                        "winner" -> {
+                            val username = json.optString("username", "Bilinmeyen")
+                            val displayName = json.optString("displayName")
+                                .ifBlank { json.optString("nickname") }
+                                .ifBlank { username }
+                            val answer = json.optString("answer", "")
+
+                            onWinner(username, displayName, answer)
+                        }
 
                         "chat" -> onChat?.invoke(
                             json.optString("username", "Bilinmeyen"),
@@ -61,7 +61,7 @@ class TikTokBridgeClient(
                         )
                     }
                 } catch (_: Exception) {
-                    // Ignore malformed messages.
+                    // Bozuk mesajları yok say.
                 }
             }
 
