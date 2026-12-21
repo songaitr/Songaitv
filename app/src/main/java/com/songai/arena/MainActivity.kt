@@ -604,19 +604,6 @@ bridgeError: String?,
                     lineHeight = 37.sp
                 )
             }
-
-            Box(
-                Modifier.size(154.dp)
-                    .background(Color(0xFF030A18), RoundedCornerShape(100.dp))
-                    .border(5.dp, if (seconds <= 10) Red else Cyan, RoundedCornerShape(100.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(seconds.toString(), color = Color.White, fontSize = 54.sp, fontWeight = FontWeight.Black)
-                    Text("SANİYE", color = Gold, fontWeight = FontWeight.Bold)
-                }
-            }
-            
 if (winner != null) {
     Text(
         "🏆 KAZANAN: $winner",
@@ -636,6 +623,19 @@ if (winner != null) {
         textAlign = TextAlign.Center
     )
 }
+            Box(
+                Modifier.size(154.dp)
+                    .background(Color(0xFF030A18), RoundedCornerShape(100.dp))
+                    .border(5.dp, if (seconds <= 10) Red else Cyan, RoundedCornerShape(100.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(seconds.toString(), color = Color.White, fontSize = 54.sp, fontWeight = FontWeight.Black)
+                    Text("SANİYE", color = Gold, fontWeight = FontWeight.Bold)
+                }
+            }
+            
+
             Spacer(Modifier.height(12.dp))
             Text(
                 announcement,
