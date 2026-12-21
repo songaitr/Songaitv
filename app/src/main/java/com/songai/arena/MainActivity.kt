@@ -589,7 +589,7 @@ bridgeError: String?,
             Text("GÜNÜN SORUSU", color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
 
             Box(
-                Modifier.fillMaxWidth().weight(1f).padding(vertical = 14.dp)
+                Modifier.fillMaxWidth().height(150.dp).padding(vertical = 8.dp)
                     .background(Color(0xFF081735), RoundedCornerShape(22.dp))
                     .border(2.dp, Gold, RoundedCornerShape(22.dp))
                     .padding(22.dp),
