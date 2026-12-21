@@ -529,30 +529,49 @@ bridgeError: String?,
 ) {
     val context = LocalContext.current
 
+    fun createArenaPlayer(
+        resourceId: Int,
+        looping: Boolean = false,
+        volume: Float = 1f
+    ): MediaPlayer {
+        return MediaPlayer().apply {
+            setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            setDataSource(
+                context,
+                Uri.parse("android.resource://${context.packageName}/$resourceId")
+            )
+            isLooping = looping
+            setVolume(volume, volume)
+            setOnPreparedListener { start() }
+            prepareAsync()
+        }
+    }
+
     DisposableEffect(Unit) {
-        val player = MediaPlayer.create(context, R.raw.arena_theme)
-        player?.isLooping = true
-        player?.setVolume(0.28f, 0.28f)
-        player?.start()
+        val player = createArenaPlayer(
+            R.raw.arena_theme,
+            looping = true,
+            volume = 0.28f
+        )
         onDispose {
-            player?.stop()
-            player?.release()
+            player.release()
         }
     }
 
     LaunchedEffect(question?.id) {
         if (question != null) {
-            val cue = MediaPlayer.create(context, R.raw.arena_start)
-            cue?.setOnCompletionListener { it.release() }
-            cue?.start()
+            createArenaPlayer(R.raw.arena_start)
         }
     }
 
     LaunchedEffect(reveal) {
         if (reveal) {
-            val cue = MediaPlayer.create(context, R.raw.arena_correct)
-            cue?.setOnCompletionListener { it.release() }
-            cue?.start()
+            createArenaPlayer(R.raw.arena_correct)
         }
     }
 
