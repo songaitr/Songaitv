@@ -634,6 +634,16 @@ bridgeError: String?,
 
             Text("GÜNÜN SORUSU", color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
 
+                        Text(
+                announcement,
+                color = Color.White,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 18.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+                    .background(Color(0xFF651629), RoundedCornerShape(16.dp))
+                    .padding(16.dp)
+            )
             val questionText = question?.question
                 ?: "Yönetim panelinden yarışmayı başlatın"
 
@@ -693,16 +703,7 @@ if (winner != null) {
             
 
             Spacer(Modifier.height(12.dp))
-            Text(
-                announcement,
-                color = Color.White,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 18.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-                    .background(Color(0xFF651629), RoundedCornerShape(16.dp))
-                    .padding(16.dp)
-            )
+
 
             if (reveal) {
                 Text(
