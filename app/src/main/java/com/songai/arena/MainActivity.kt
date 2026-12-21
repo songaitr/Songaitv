@@ -217,16 +217,16 @@ val bridge = remember {
                 bridgeError = error
             }
         },
-        onWinner = { username, answer ->
-            mainHandler.post {
-                if (winner == null) {
-                    winner = username
-                    reveal = true
-                    running = false
-                    tone.startTone(ToneGenerator.TONE_PROP_ACK, 600)
-                }
-            }
+        onWinner = { username, displayName, answer ->
+    mainHandler.post {
+        if (winner == null) {
+            winner = displayName.ifBlank { username }
+            reveal = true
+            running = false
+            tone.startTone(ToneGenerator.TONE_PROP_ACK, 600)
         }
+    }
+}
     )
 }
 
