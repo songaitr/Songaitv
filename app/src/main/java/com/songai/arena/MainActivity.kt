@@ -722,15 +722,7 @@ if (reveal) {
             Spacer(Modifier.height(12.dp))
 
 
-            if (reveal) {
-                Text(
-                    "DOĞRU CEVAP: ${question?.answer ?: "—"}",
-                    color = Green,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center
-                )
-            }
+            
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onPause, modifier = Modifier.weight(1f)) {
