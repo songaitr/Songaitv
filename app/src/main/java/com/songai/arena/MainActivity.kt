@@ -646,14 +646,13 @@ bridgeError: String?,
             )
             val questionText = question?.question
                 ?: "Yönetim panelinden yarışmayı başlatın"
-
-            val questionFontSize = when {
-                questionText.length > 150 -> 17.sp
-                questionText.length > 110 -> 19.sp
-                questionText.length > 75 -> 22.sp
-                questionText.length > 45 -> 25.sp
-                else -> 29.sp
-            }
+val questionFontSize = when {
+    questionText.length > 150 -> 16.sp
+    questionText.length > 110 -> 18.sp
+    questionText.length > 75 -> 20.sp
+    questionText.length > 45 -> 22.sp
+    else -> 26.sp
+}
 
             Box(
                 Modifier.fillMaxWidth()
