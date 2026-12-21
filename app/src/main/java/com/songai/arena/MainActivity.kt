@@ -611,20 +611,30 @@ bridgeError: String?,
 
             Text("GÜNÜN SORUSU", color = Gold, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
 
+            val questionText = question?.question
+                ?: "Yönetim panelinden yarışmayı başlatın"
+
+            val questionFontSize = when {
+                questionText.length > 150 -> 17.sp
+                questionText.length > 110 -> 19.sp
+                questionText.length > 75 -> 22.sp
+                questionText.length > 45 -> 25.sp
+                else -> 29.sp
+            }
+
             Box(
-                Modifier.fillMaxWidth().height(150.dp).padding(vertical = 8.dp)
-                    .background(Color(0xFF081735), RoundedCornerShape(22.dp))
-                    .border(2.dp, Gold, RoundedCornerShape(22.dp))
-                    .padding(22.dp),
+                Modifier.fillMaxWidth()
+                    .height(220.dp)
+                    .padding(horizontal = 28.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    question?.question ?: "Yönetim panelinden yarışmayı başlatın",
+                    questionText,
                     color = Color.White,
-                    fontSize = 29.sp,
+                    fontSize = questionFontSize,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    lineHeight = 37.sp
+                    lineHeight = questionFontSize * 1.25f
                 )
             }
 if (winner != null) {
