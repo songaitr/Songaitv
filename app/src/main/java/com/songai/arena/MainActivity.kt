@@ -194,9 +194,26 @@ private fun ArenaApp(store: QuestionStore) {
     var page by remember { mutableStateOf("home") }
     var questions by remember { mutableStateOf(store.all()) }
     var current by remember { mutableStateOf<QuizQuestion?>(null) }
-    var seconds by remember { mutableIntStateOf(30) }
-    var duration by remember { mutableIntStateOf(30) }
-    var announcement by remember { mutableStateOf("CEVABINIZI YORUMLARA YAZIN!") }
+val context = LocalContext.current
+
+val preferences = remember {
+    context.getSharedPreferences("songai_arena_settings", android.content.Context.MODE_PRIVATE)
+}
+
+var duration by remember {
+    mutableIntStateOf(preferences.getInt("duration", 30))
+}
+
+var seconds by remember { mutableIntStateOf(duration) }
+
+var announcement by remember {
+    mutableStateOf(
+        preferences.getString(
+            "announcement",
+            "CEVABINIZI YORUMLARA YAZIN!"
+        ) ?: "CEVABINIZI YORUMLARA YAZIN!"
+    )
+}
     var running by remember { mutableStateOf(false) }
     var reveal by remember { mutableStateOf(false) }
     var aiInfo by remember {
