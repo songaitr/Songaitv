@@ -219,7 +219,13 @@ var announcement by remember {
     var aiInfo by remember {
         mutableStateOf("Yapay zekâ soru üretimi için güvenli sunucu adresi henüz tanımlanmadı.")
     }
-
+    LaunchedEffect(duration, announcement) {
+        preferences.edit()
+            .putInt("duration", duration)
+            .putString("announcement", announcement)
+            .apply()
+    }
+    
     val tone = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 55) }
     var bridgeConnected by remember { mutableStateOf(false) }
 var bridgeError by remember { mutableStateOf<String?>(null) }
