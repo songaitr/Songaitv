@@ -665,6 +665,9 @@ val questionFontSize = when {
                     color = Color.White,
                     fontSize = questionFontSize,
                     fontWeight = FontWeight.Bold,
+                    maxLines = 4,
+                    softWrap = true,
+                    
                     textAlign = TextAlign.Center,
                     lineHeight = questionFontSize * 1.25f
                 )
