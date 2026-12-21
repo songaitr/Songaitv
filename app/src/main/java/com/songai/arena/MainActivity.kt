@@ -662,6 +662,7 @@ val questionFontSize = when {
             ) {
                 Text(
                     questionText,
+                    modifier = Modifier.offset(y = (-24).dp),
                     color = Color.White,
                     fontSize = questionFontSize,
                     fontWeight = FontWeight.Bold,
