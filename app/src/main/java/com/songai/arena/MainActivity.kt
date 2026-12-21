@@ -552,12 +552,75 @@ bridgeError: String?,
 ) {
     val context = LocalContext.current
 
-    fun createArenaPlayer(
-        resourceId: Int,
-        looping: Boolean = false,
-        volume: Float = 1f
-    ): MediaPlayer {
-        return MediaPlayer().apply {
+    val backgroundPlayer = remember { mutableStateOf<MediaPlayer?>(null) }
+    val effectPlayer = remember { mutableStateOf<MediaPlayer?>(null) }
+
+    fun playArenaEffect(resourceId: Int) {
+        backgroundPlayer.value?.let { player ->
+            try {
+                if (player.isPlaying) player.pause()
+            } catch (_: IllegalStateException) {
+            }
+        }
+
+        effectPlayer.value?.let { oldPlayer ->
+            try {
+                oldPlayer.stop()
+            } catch (_: IllegalStateException) {
+            }
+            oldPlayer.release()
+        }
+
+        val player = MediaPlayer()
+        effectPlayer.value = player
+
+        player.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build()
+        )
+        player.setDataSource(
+            context,
+            Uri.parse("android.resource://${context.packageName}/$resourceId")
+        )
+        player.setOnPreparedListener {
+            if (effectPlayer.value === player) {
+                player.start()
+            } else {
+                player.release()
+            }
+        }
+        player.setOnCompletionListener {
+            if (effectPlayer.value === player) {
+                effectPlayer.value = null
+                player.release()
+                backgroundPlayer.value?.let { background ->
+                    try {
+                        if (!background.isPlaying) background.start()
+                    } catch (_: IllegalStateException) {
+                    }
+                }
+            }
+        }
+        player.setOnErrorListener { _, _, _ ->
+            if (effectPlayer.value === player) {
+                effectPlayer.value = null
+                player.release()
+                backgroundPlayer.value?.let { background ->
+                    try {
+                        if (!background.isPlaying) background.start()
+                    } catch (_: IllegalStateException) {
+                    }
+                }
+            }
+            true
+        }
+        player.prepareAsync()
+    }
+
+    DisposableEffect(Unit) {
+        val player = MediaPlayer().apply {
             setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -566,38 +629,34 @@ bridgeError: String?,
             )
             setDataSource(
                 context,
-                Uri.parse("android.resource://${context.packageName}/$resourceId")
+                Uri.parse("android.resource://${context.packageName}/${R.raw.arena_theme}")
             )
-            isLooping = looping
-            setVolume(volume, volume)
-            setOnPreparedListener { start() }
-            if (!looping) {
-                setOnCompletionListener { release() }
+            isLooping = true
+            setVolume(0.28f, 0.28f)
+            setOnPreparedListener {
+                if (effectPlayer.value == null) start()
             }
             prepareAsync()
         }
-    }
+        backgroundPlayer.value = player
 
-    DisposableEffect(Unit) {
-        val player = createArenaPlayer(
-            R.raw.arena_theme,
-            looping = true,
-            volume = 0.28f
-        )
         onDispose {
-            player.release()
+            effectPlayer.value?.release()
+            effectPlayer.value = null
+            backgroundPlayer.value?.release()
+            backgroundPlayer.value = null
         }
     }
 
     LaunchedEffect(question?.id) {
         if (question != null) {
-            createArenaPlayer(R.raw.arena_start)
+            playArenaEffect(R.raw.arena_start)
         }
     }
 
     LaunchedEffect(reveal) {
         if (reveal) {
-            createArenaPlayer(R.raw.arena_correct)
+            playArenaEffect(R.raw.arena_correct)
         }
     }
 
