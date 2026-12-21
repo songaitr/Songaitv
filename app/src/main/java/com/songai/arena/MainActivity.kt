@@ -619,7 +619,7 @@ bridgeError: String?,
             
 if (winner != null) {
     Text(
-        "🏆 KAZANAN: @$winner",
+        "🏆 KAZANAN: $winner",
         color = Color(0xFF071329),
         fontWeight = FontWeight.Black,
         fontSize = 24.sp,
