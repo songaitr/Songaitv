@@ -673,17 +673,31 @@ val questionFontSize = when {
                     lineHeight = questionFontSize * 1.25f
                 )
             }
-if (winner != null) {
-    Text(
-        "🏆 KAZANAN: $winner",
-        color = Color(0xFF071329),
-        fontWeight = FontWeight.Black,
-        fontSize = 24.sp,
-        textAlign = TextAlign.Center,
+if (reveal) {
+    Column(
         modifier = Modifier.fillMaxWidth()
-            .background(Gold, RoundedCornerShape(16.dp))
-            .padding(16.dp)
-    )
+            .background(Color(0xFF102B25), RoundedCornerShape(14.dp))
+            .padding(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            "DOĞRU CEVAP: ${question?.answer ?: "—"}",
+            color = Green,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center
+        )
+
+        if (winner != null) {
+            Text(
+                "🏆 KAZANAN: $winner",
+                color = Gold,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
 } else if (!bridgeConnected && bridgeError != null) {
     Text(
         "TikTok bağlantısı: $bridgeError",
