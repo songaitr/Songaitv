@@ -283,7 +283,7 @@ LaunchedEffect(reveal, winner, page) {
     }
 }
     
-    val context = LocalContext.current
+    
 
     val picker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
